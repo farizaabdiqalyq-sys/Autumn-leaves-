@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson 2 — Autumn Leaves | Interactive Worksheet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f2f7f4',
+              100: '#e0ece4',
+              200: '#c2d9cb',
+              600: '#2d5a43',
+              700: '#234735',
+              800: '#1b382a',
+              900: '#142a20',
+            },
+            maple: {
+              50: '#fdf5f3',
+              100: '#fbe8e3',
+              500: '#c84b31',
+              600: '#b03a22',
+              700: '#912e1a',
+            },
+            amberwarm: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#d97706',
+              600: '#b45309',
+            },
+            cream: '#faf8f5',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 3D Flip Card Styles */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    
+    /* Custom scrollbar for clean look */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #faf8f5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c2d9cb;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2d5a43;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+      }
+      #print-area {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-cream text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Box (Replaces alert()) -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+    <div class="bg-forest-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center gap-3 border border-forest-700">
+      <span id="toast-icon" class="text-amber-400 text-lg">✓</span>
+      <span id="toast-message" class="text-sm font-medium">Saved!</span>
+    </div>
+  </div>
+
+  <!-- Header & Progress Tracker -->
+  <header class="bg-forest-900 text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Leaf SVG Icon -->
+          <div class="w-10 h-10 rounded-xl bg-maple-500 flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-6 h-6 text-amber-100" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-300 bg-forest-800 px-2 py-0.5 rounded-md">Reading & Speaking</span>
+              <span id="progress-badge" class="text-xs font-medium text-forest-200">0 / 5 Sections Completed</span>
+            </div>
+            <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-white">Lesson 2 — Autumn Leaves</h1>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full md:w-56">
+          <div class="flex justify-between text-xs text-forest-200 mb-1">
+            <span>Lesson Progress</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="w-full bg-forest-800 rounded-full h-2.5 overflow-hidden">
+            <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-maple-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Focus Objectives Pill Bar -->
+      <div class="mt-3 pt-3 border-t border-forest-800/80 text-xs text-forest-100 flex flex-wrap gap-x-6 gap-y-1">
+        <div><strong class="text-amber-300">Reading focus:</strong> matching information to paragraphs, identifying claims &amp; unanswered questions.</div>
+        <div><strong class="text-amber-300">Speaking focus:</strong> explaining a scientific idea &amp; evaluating evidence.</div>
+      </div>
+    </div>
+
+    <!-- Step Navigation Tabs -->
+    <nav class="bg-forest-800 border-t border-forest-700 overflow-x-auto">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 flex space-x-1 sm:space-x-2 py-2" role="tablist">
+        <button onclick="switchTab('sec-a')" id="tab-sec-a" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all bg-white text-forest-900 shadow-sm">
+          <span class="w-5 h-5 rounded-full bg-maple-500 text-white text-xs flex items-center justify-center font-bold">A</span>
+          <span>Word Bank</span>
+          <span id="check-sec-a" class="hidden text-emerald-600 font-bold">✓</span>
+        </button>
+        <button onclick="switchTab('sec-b')" id="tab-sec-b" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-forest-100 hover:bg-forest-700">
+          <span class="w-5 h-5 rounded-full bg-forest-600 text-white text-xs flex items-center justify-center font-bold">B</span>
+          <span>Gist Reading</span>
+          <span id="check-sec-b" class="hidden text-emerald-400 font-bold">✓</span>
+        </button>
+        <button onclick="switchTab('sec-f')" id="tab-sec-f" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-forest-100 hover:bg-forest-700">
+          <span class="w-5 h-5 rounded-full bg-forest-600 text-white text-xs flex items-center justify-center font-bold">F</span>
+          <span>Vocabulary &amp; Word Building</span>
+          <span id="check-sec-f" class="hidden text-emerald-400 font-bold">✓</span>
+        </button>
+        <button onclick="switchTab('sec-g')" id="tab-sec-g" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-forest-100 hover:bg-forest-700">
+          <span class="w-5 h-5 rounded-full bg-forest-600 text-white text-xs flex items-center justify-center font-bold">G</span>
+          <span>Speaking Bridge</span>
+          <span id="check-sec-g" class="hidden text-emerald-400 font-bold">✓</span>
+        </button>
+        <button onclick="switchTab('sec-h')" id="tab-sec-h" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-forest-100 hover:bg-forest-700">
+          <span class="w-5 h-5 rounded-full bg-forest-600 text-white text-xs flex items-center justify-center font-bold">H</span>
+          <span>Exit Ticket</span>
+          <span id="check-sec-h" class="hidden text-emerald-400 font-bold">✓</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== SECTION A: SCIENCE WORD BANK ==================== -->
+    <section id="sec-a" class="section-panel space-y-8">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-maple-600">Part A • Before Reading</span>
+            <h2 class="font-serif text-2xl font-bold text-forest-900 mt-0.5">Build a Small Science Word Bank</h2>
+          </div>
+          <button onclick="flipAllCards()" class="self-start sm:self-auto text-xs font-semibold px-3 py-2 rounded-lg bg-forest-50 text-forest-700 hover:bg-forest-100 border border-forest-200 transition">
+            Flip All Cards
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-600 mt-4">
+          <strong>Pair check:</strong> Click each card to flip between the scientific term and its student-friendly meaning. Try explaining each term in your own words before revealing the definition!
+        </p>
+
+        <!-- 6 Interactive Flashcards -->
+        <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Interactive Matching Quiz & Prediction Checklist -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Matching Activity (2 cols) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-stone-200">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-forest-900">Quick Check: Match Terms &amp; Meanings</h3>
+              <p class="text-xs text-slate-500">Select a word on the left, then click its matching meaning on the right.</p>
+            </div>
+            <button onclick="resetMatching()" class="text-xs font-medium text-slate-500 hover:text-maple-600 underline">Reset</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+            <div id="match-words" class="space-y-2.5">
+              <!-- Word buttons rendered by JS -->
+            </div>
+            <div id="match-defs" class="space-y-2.5">
+              <!-- Definition buttons rendered by JS -->
+            </div>
+          </div>
+
+          <div id="match-feedback" class="mt-4 hidden p-3 rounded-xl text-sm font-medium"></div>
+        </div>
+
+        <!-- Prediction Checklist (1 col) -->
+        <div class="bg-amberwarm-50 rounded-2xl p-6 shadow-sm border border-amber-200/80 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 text-amber-800 font-bold text-sm uppercase tracking-wide mb-1">
+              <span>🔍</span>
+              <span>Prediction Task</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-forest-900">Red Leaves Explanation</h3>
+            <p class="text-xs text-slate-700 mt-1 mb-4">
+              Tick the terms you predict will appear in a scientific explanation of why autumn leaves turn <strong>red</strong>:
+            </p>
+            <div id="prediction-list" class="space-y-2">
+              <!-- Checkboxes rendered by JS -->
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-amber-200/60">
+            <button onclick="checkPredictions()" class="w-full py-2.5 px-4 rounded-xl bg-amberwarm-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm transition">
+              Check My Predictions
+            </button>
+            <p id="prediction-feedback" class="text-xs text-amber-900 mt-2.5 hidden leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="completeAndNext('sec-a', 'sec-b')" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+          <span>Complete Part A &amp; Continue to Gist Reading</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION B: GIST READING ==================== -->
+    <section id="sec-b" class="section-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200">
+        <span class="text-xs font-bold uppercase tracking-wider text-maple-600">Part B • Gist Reading</span>
+        <h2 class="font-serif text-2xl font-bold text-forest-900 mt-0.5">Identify the Best Summary</h2>
+        <p class="text-sm text-slate-600 mt-2">
+          Read paragraphs <strong>A–I</strong> in your reading passage quickly. Which option best summarises the whole text?
+        </p>
+
+        <!-- Multiple Choice Radio Cards -->
+        <div class="space-y-3 mt-6" id="gist-options">
+          <label class="gist-option block cursor-pointer rounded-xl border-2 border-stone-200 p-4 hover:border-forest-600 transition bg-stone-50/50">
+            <div class="flex items-start gap-3">
+              <input type="radio" name="gist" value="a" class="mt-1 w-4 h-4 text-forest-700 focus:ring-forest-600">
+              <div>
+                <span class="font-bold text-forest-900">(a)</span>
+                <span class="text-slate-800 ml-1">How trees survive winter</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="gist-option block cursor-pointer rounded-xl border-2 border-stone-200 p-4 hover:border-forest-600 transition bg-stone-50/50">
+            <div class="flex items-start gap-3">
+              <input type="radio" name="gist" value="b" class="mt-1 w-4 h-4 text-forest-700 focus:ring-forest-600">
+              <div>
+                <span class="font-bold text-forest-900">(b)</span>
+                <span class="text-slate-800 ml-1">Competing explanations for autumn leaf colours, with evidence for a light-protection theory</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="gist-option block cursor-pointer rounded-xl border-2 border-stone-200 p-4 hover:border-forest-600 transition bg-stone-50/50">
+            <div class="flex items-start gap-3">
+              <input type="radio" name="gist" value="c" class="mt-1 w-4 h-4 text-forest-700 focus:ring-forest-600">
+              <div>
+                <span class="font-bold text-forest-900">(c)</span>
+                <span class="text-slate-800 ml-1">How insects select trees</span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <div class="mt-5">
+          <button onclick="checkGist()" class="px-5 py-2.5 rounded-xl bg-maple-500 hover:bg-maple-600 text-white font-semibold text-sm shadow-sm transition">
+            Check Answer
+          </button>
+        </div>
+
+        <!-- Instant Feedback Box -->
+        <div id="gist-feedback" class="hidden mt-5 p-4 rounded-xl border text-sm leading-relaxed"></div>
+
+        <!-- Student Reason Input -->
+        <div class="mt-8 pt-6 border-t border-stone-200">
+          <label for="gist-reason" class="block font-serif text-lg font-bold text-forest-900">
+            Give one reason for your choice:
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5 mb-3">
+            Explain why the other options are too narrow or inaccurate compared to the full passage.
+          </p>
+          <textarea id="gist-reason" rows="3" placeholder="Write your reason here (e.g., While insects and winter preparation are mentioned, the passage mainly compares different hypotheses...)" class="w-full rounded-xl border border-stone-300 p-3.5 text-sm focus:ring-2 focus:ring-forest-600 focus:border-forest-600 outline-none bg-cream/50"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+            <button onclick="toggleModelReason()" class="text-xs font-semibold text-forest-700 hover:text-forest-900 bg-forest-50 hover:bg-forest-100 px-3.5 py-2 rounded-lg border border-forest-200 transition">
+              👁 Show / Hide Model Reason
+            </button>
+            <button onclick="saveGistReason()" class="text-xs font-semibold text-white bg-forest-700 hover:bg-forest-800 px-4 py-2 rounded-lg transition">
+              Save My Reason
+            </button>
+          </div>
+
+          <div id="model-reason-box" class="hidden mt-4 p-4 rounded-xl bg-forest-50 border border-forest-200 text-sm text-forest-900">
+            <strong class="block text-xs uppercase tracking-wider text-forest-700 mb-1">Model Reason:</strong>
+            Option <strong>(b)</strong> is best because paragraphs A–I discuss several competing theories (such as warning insects or fighting fungi), reject or question them, and then present strongest evidence for the "light-screen" hypothesis—that red pigments protect vulnerable leaves from excess sunlight. Options (a) and (c) only describe small details rather than the main idea.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchTab('sec-a')" class="px-5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-slate-700 font-semibold text-sm transition">
+          ← Back to Part A
+        </button>
+        <button onclick="completeAndNext('sec-b', 'sec-f')" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+          <span>Complete Part B &amp; Continue to Vocabulary</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION F: VOCABULARY & WORD BUILDING ==================== -->
+    <section id="sec-f" class="section-panel hidden space-y-8">
+      <!-- Context Clues Card -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200">
+        <span class="text-xs font-bold uppercase tracking-wider text-maple-600">Part F • Vocabulary from Context</span>
+        <h2 class="font-serif text-2xl font-bold text-forest-900 mt-0.5">Using Context Clues Across Paragraphs</h2>
+        <p class="text-sm text-slate-600 mt-1 mb-6">
+          Work through each paragraph clue below. Try answering in your own words or choosing the right option, then reveal the model explanation.
+        </p>
+
+        <div class="space-y-5">
+          <!-- Item 1: Paragraph B -->
+          <div class="p-5 rounded-xl bg-cream border border-stone-200">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-forest-800 text-white text-xs font-bold">Paragraph B</span>
+              <span class="text-xs text-slate-500 font-medium">Clue: Contrast with <em>“saves its precious resources”</em></span>
+            </div>
+            <p class="font-medium text-slate-900 text-sm sm:text-base">
+              What does <span class="text-maple-600 font-bold">“redundant”</span> mean about the leaves?
+            </p>
+            <input type="text" id="ctx-b" placeholder="Type your explanation here..." class="mt-3 w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm focus:ring-2 focus:ring-forest-600 outline-none">
+            <div class="mt-3 flex items-center justify-between">
+              <button onclick="toggleCtxAnswer('ans-b')" class="text-xs font-semibold text-forest-700 hover:text-maple-600 flex items-center gap-1">
+                <span>Check / Reveal Model Meaning</span>
+                <span>▾</span>
+              </button>
+            </div>
+            <div id="ans-b" class="hidden mt-2.5 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950">
+              <strong>Model Answer:</strong> <em>Redundant</em> means no longer needed or useful. Because the tree wants to save its precious resources before winter, it stops supporting leaves that are no longer needed for photosynthesis.
+            </div>
+          </div>
+
+          <!-- Item 2: Paragraph D (Interactive Choice) -->
+          <div class="p-5 rounded-xl bg-cream border border-stone-200">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-forest-800 text-white text-xs font-bold">Paragraph D</span>
+              <span class="text-xs text-slate-500 font-medium">Phrase: <em>“outweigh any anti-fungal activity”</em></span>
+            </div>
+            <p class="font-medium text-slate-900 text-sm sm:text-base mb-3">
+              Which side is greater according to the phrase <span class="text-maple-600 font-bold">“outweigh any anti-fungal activity”</span>?
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="checkParaD('cost')" id="btn-parad-cost" class="parad-btn py-3 px-4 rounded-xl border-2 border-stone-300 bg-white text-left font-semibold text-sm hover:border-forest-600 transition flex items-center justify-between">
+                <span>⚡ The Energy Cost</span>
+                <span class="status-icon"></span>
+              </button>
+              <button type="button" onclick="checkParaD('benefit')" id="btn-parad-benefit" class="parad-btn py-3 px-4 rounded-xl border-2 border-stone-300 bg-white text-left font-semibold text-sm hover:border-forest-600 transition flex items-center justify-between">
+                <span>🛡️ The Anti-Fungal Benefit</span>
+                <span class="status-icon"></span>
+              </button>
+            </div>
+            <div id="ans-d" class="hidden mt-3 p-3 rounded-lg text-xs sm:text-sm"></div>
+          </div>
+
+          <!-- Item 3: Paragraph E -->
+          <div class="p-5 rounded-xl bg-cream border border-stone-200">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-forest-800 text-white text-xs font-bold">Paragraph E</span>
+              <span class="text-xs text-slate-500 font-medium">Sentence: <em>“The flaw in this theory lies in the lack of proof.”</em></span>
+            </div>
+            <p class="font-medium text-slate-900 text-sm sm:text-base">
+              Explain <span class="text-maple-600 font-bold">flaw</span> in your own words:
+            </p>
+            <input type="text" id="ctx-e" placeholder="A flaw is..." class="mt-3 w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm focus:ring-2 focus:ring-forest-600 outline-none">
+            <div class="mt-3">
+              <button onclick="toggleCtxAnswer('ans-e')" class="text-xs font-semibold text-forest-700 hover:text-maple-600">
+                Check / Reveal Model Meaning ▾
+              </button>
+            </div>
+            <div id="ans-e" class="hidden mt-2.5 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950">
+              <strong>Model Answer:</strong> A <em>flaw</em> is a weakness, fault, or mistake in an idea or argument that makes it less convincing or incomplete.
+            </div>
+          </div>
+
+          <!-- Item 4: Paragraph G -->
+          <div class="p-5 rounded-xl bg-cream border border-stone-200">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-forest-800 text-white text-xs font-bold">Paragraph G</span>
+              <span class="text-xs text-slate-500 font-medium">Context: Chlorophyll in intense light</span>
+            </div>
+            <p class="font-medium text-slate-900 text-sm sm:text-base">
+              What does <span class="text-maple-600 font-bold">“overwhelmed”</span> suggest about chlorophyll in intense light?
+            </p>
+            <input type="text" id="ctx-g" placeholder="It suggests that chlorophyll..." class="mt-3 w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm focus:ring-2 focus:ring-forest-600 outline-none">
+            <div class="mt-3">
+              <button onclick="toggleCtxAnswer('ans-g')" class="text-xs font-semibold text-forest-700 hover:text-maple-600">
+                Check / Reveal Model Meaning ▾
+              </button>
+            </div>
+            <div id="ans-g" class="hidden mt-2.5 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950">
+              <strong>Model Answer:</strong> It suggests chlorophyll receives more light energy than it can safely handle or process, causing stress or damage to the leaf's system.
+            </div>
+          </div>
+
+          <!-- Item 5: Paragraph H -->
+          <div class="p-5 rounded-xl bg-cream border border-stone-200">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-forest-800 text-white text-xs font-bold">Paragraph H</span>
+              <span class="text-xs text-slate-500 font-medium">Context: Conditions that make leaves susceptible to excess light</span>
+            </div>
+            <p class="font-medium text-slate-900 text-sm sm:text-base">
+              What does <span class="text-maple-600 font-bold">susceptible</span> mean?
+            </p>
+            <input type="text" id="ctx-h" placeholder="Susceptible means..." class="mt-3 w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm focus:ring-2 focus:ring-forest-600 outline-none">
+            <div class="mt-3">
+              <button onclick="toggleCtxAnswer('ans-h')" class="text-xs font-semibold text-forest-700 hover:text-maple-600">
+                Check / Reveal Model Meaning ▾
+              </button>
+            </div>
+            <div id="ans-h" class="hidden mt-2.5 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950">
+              <strong>Model Answer:</strong> <em>Susceptible</em> means easily harmed, damaged, or affected by something (similar to <em>vulnerable</em> from Part A!).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Word Family and Collocation Practice -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200">
+        <span class="text-xs font-bold uppercase tracking-wider text-amberwarm-600">Part F2 • Word Family &amp; Collocation Practice</span>
+        <h2 class="font-serif text-2xl font-bold text-forest-900 mt-0.5">Choose the Correct Word Form</h2>
+
+        <!-- Word Families Reference Pills -->
+        <div class="flex flex-wrap gap-2 mt-3 mb-6 p-3.5 rounded-xl bg-forest-50 border border-forest-100 text-xs">
+          <span class="font-bold text-forest-900 mr-1 self-center">Word families:</span>
+          <span class="px-2.5 py-1 rounded-md bg-white border border-forest-200 text-forest-800">protect / <strong>protection</strong></span>
+          <span class="px-2.5 py-1 rounded-md bg-white border border-forest-200 text-forest-800"><strong>absorb (absorbs)</strong> / absorption</span>
+          <span class="px-2.5 py-1 rounded-md bg-white border border-forest-200 text-forest-800">produce / production</span>
+          <span class="px-2.5 py-1 rounded-md bg-white border border-forest-200 text-forest-800">intense / <strong>intensity</strong></span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Sentence 1 -->
+          <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">
+              1. “The red pigment may provide
+              <select id="wf-1" class="mx-1 px-3 py-1.5 rounded-lg border-2 border-forest-300 bg-white font-semibold text-forest-900 focus:outline-none focus:border-forest-600">
+                <option value="">-- select --</option>
+                <option value="protect">protect</option>
+                <option value="protection">protection</option>
+                <option value="produce">produce</option>
+                <option value="production">production</option>
+              </select>
+              from…”
+            </div>
+            <span id="wf-1-badge" class="text-xs font-bold"></span>
+          </div>
+
+          <!-- Sentence 2 -->
+          <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">
+              2. “Chlorophyll
+              <select id="wf-2" class="mx-1 px-3 py-1.5 rounded-lg border-2 border-forest-300 bg-white font-semibold text-forest-900 focus:outline-none focus:border-forest-600">
+                <option value="">-- select --</option>
+                <option value="absorbs">absorbs</option>
+                <option value="absorption">absorption</option>
+                <option value="intense">intense</option>
+                <option value="intensity">intensity</option>
+              </select>
+              sunlight.”
+            </div>
+            <span id="wf-2-badge" class="text-xs font-bold"></span>
+          </div>
+
+          <!-- Sentence 3 -->
+          <div class="p-4 rounded-xl border border-stone-200 bg-stone-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed">
+              3. “The
+              <select id="wf-3" class="mx-1 px-3 py-1.5 rounded-lg border-2 border-forest-300 bg-white font-semibold text-forest-900 focus:outline-none focus:border-forest-600">
+                <option value="">-- select --</option>
+                <option value="intense">intense</option>
+                <option value="intensity">intensity</option>
+                <option value="protect">protect</option>
+                <option value="protection">protection</option>
+              </select>
+              of red colour is stronger when…”
+            </div>
+            <span id="wf-3-badge" class="text-xs font-bold"></span>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button onclick="checkWordFamilies()" class="px-5 py-2.5 rounded-xl bg-maple-500 hover:bg-maple-600 text-white font-semibold text-sm shadow-sm transition">
+            Validate Word Forms
+          </button>
+          <span id="wf-summary" class="text-sm font-medium text-slate-700"></span>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchTab('sec-b')" class="px-5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-slate-700 font-semibold text-sm transition">
+          ← Back to Part B
+        </button>
+        <button onclick="completeAndNext('sec-f', 'sec-g')" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+          <span>Complete Part F &amp; Continue to Speaking</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION G: SPEAKING BRIDGE ==================== -->
+    <section id="sec-g" class="section-panel hidden space-y-8">
+      <!-- Sentence Frame Builder & 45s Timer Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Frame Builder (2 cols) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-maple-600">Part G • Speaking Bridge</span>
+              <h2 class="font-serif text-2xl font-bold text-forest-900 mt-0.5">Explain the Light-Screen Hypothesis</h2>
+            </div>
+            <button onclick="fillSampleFrame()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amberwarm-100 text-amber-900 hover:bg-amber-200 transition">
+              💡 Fill Example Notes
+            </button>
+          </div>
+          <p class="text-sm text-slate-600 mt-2 mb-5">
+            Draft brief speaking notes using the frame below, then practise explaining the hypothesis aloud in <strong>45 seconds</strong> without reading word-for-word!
+          </p>
+
+          <div class="space-y-4">
+            <div class="p-3.5 rounded-xl bg-cream border border-stone-200">
+              <label class="block text-xs font-bold uppercase tracking-wide text-forest-800 mb-1">1. Main Claim</label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="text-sm font-semibold text-maple-700 shrink-0">“The passage proposes that…</span>
+                <input type="text" id="frame-1" placeholder="red pigments act as a sunscreen/light-screen for autumn leaves..." class="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm focus:ring-2 focus:ring-forest-600 outline-none">
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-cream border border-stone-200">
+              <label class="block text-xs font-bold uppercase tracking-wide text-forest-800 mb-1">2. Scientific Reason</label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="text-sm font-semibold text-maple-700 shrink-0">This may be necessary because…</span>
+                <input type="text" id="frame-2" placeholder="intense sunlight can overwhelm chlorophyll while trees recover nutrients..." class="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm focus:ring-2 focus:ring-forest-600 outline-none">
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-cream border border-stone-200">
+              <label class="block text-xs font-bold uppercase tracking-wide text-forest-800 mb-1">3. Supporting Evidence</label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="text-sm font-semibold text-maple-700 shrink-0">The evidence includes…</span>
+                <input type="text" id="frame-3" placeholder="red pigment appearing on the sun-facing upper side of leaves..." class="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm focus:ring-2 focus:ring-forest-600 outline-none">
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-cream border border-stone-200">
+              <label class="block text-xs font-bold uppercase tracking-wide text-forest-800 mb-1">4. Unanswered Question</label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                <span class="text-sm font-semibold text-maple-700 shrink-0">However, the writer still does not know…</span>
+                <input type="text" id="frame-4" placeholder="why some tree species turn bright red while others only turn yellow..." class="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm focus:ring-2 focus:ring-forest-600 outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 45-Second Speaking Timer & Follow-up Generator (1 col) -->
+        <div class="bg-forest-900 text-white rounded-2xl p-6 shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Pair Speaking Task</span>
+              <span class="text-xs bg-forest-800 px-2.5 py-0.5 rounded-full text-forest-200">45s Challenge</span>
+            </div>
+            <h3 class="font-serif text-xl font-bold mt-1">Speaking Timer</h3>
+            <p class="text-xs text-forest-200 mt-1">
+              Partner A explains the light-screen hypothesis in 45 seconds. Partner B listens and asks a follow-up question.
+            </p>
+
+            <!-- Countdown Display -->
+            <div class="my-6 flex flex-col items-center justify-center">
+              <div class="relative w-36 h-36 flex items-center justify-center">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="8" fill="transparent" class="text-forest-800" />
+                  <circle id="timer-ring" cx="50" cy="50" r="44" stroke="currentColor" stroke-width="8" fill="transparent"
+                    stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round"
+                    class="text-amber-400 transition-all duration-300" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="timer-display" class="text-3xl font-bold font-mono tracking-tight">00:45</span>
+                  <span id="timer-status" class="text-[11px] uppercase tracking-wider text-forest-300 mt-0.5">Ready</span>
+                </div>
+              </div>
+
+              <!-- Timer Controls -->
+              <div class="flex items-center gap-2 mt-4">
+                <button onclick="startTimer()" id="btn-timer-start" class="px-4 py-2 rounded-xl bg-maple-500 hover:bg-maple-600 text-white font-semibold text-xs transition shadow">
+                  ▶ Start
+                </button>
+                <button onclick="pauseTimer()" class="px-3.5 py-2 rounded-xl bg-forest-700 hover:bg-forest-600 text-white font-semibold text-xs transition">
+                  ⏸ Pause
+                </button>
+                <button onclick="resetTimer()" class="px-3.5 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-forest-200 font-semibold text-xs transition border border-forest-700">
+                  ↺ Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Listener Follow-up Question Generator -->
+          <div class="bg-forest-800/90 rounded-xl p-4 border border-forest-700">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-amber-300 uppercase">Listener Follow-up</span>
+              <button onclick="generateFollowUp()" class="text-xs bg-forest-700 hover:bg-forest-600 px-2.5 py-1 rounded-lg text-white font-medium transition">
+                🎲 Pick Question
+              </button>
+            </div>
+            <p id="followup-question" class="text-sm font-medium text-white italic">
+              “What evidence supports that?”
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- IELTS Speaking Part 3 Discussion Cards -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200">
+        <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Pair Discussion • IELTS Speaking Part 3 Style</span>
+        <h2 class="font-serif text-2xl font-bold text-forest-900 mt-0.5">Evaluating Evidence &amp; Scientific Ideas</h2>
+        <p class="text-sm text-slate-600 mt-1 mb-6">
+          Discuss these four abstract questions with your partner. Click <strong>“Show Sentence Support”</strong> on any card if you need academic phrases to start your answer.
+        </p>
+
+        <div id="ielts-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchTab('sec-f')" class="px-5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-slate-700 font-semibold text-sm transition">
+          ← Back to Part F
+        </button>
+        <button onclick="completeAndNext('sec-g', 'sec-h')" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+          <span>Complete Part G &amp; Continue to Exit Ticket</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION H: EXIT TICKET ==================== -->
+    <section id="sec-h" class="section-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-stone-200 no-print">
+        <span class="text-xs font-bold uppercase tracking-wider text-maple-600">Part H • Exit Ticket</span>
+        <h2 class="font-serif text-2xl font-bold text-forest-900 mt-0.5">Final Reflection &amp; Summary Card</h2>
+        <p class="text-sm text-slate-600 mt-1 mb-6">
+          Before finishing the lesson, write one clear sentence explaining the hypothesis and one question that remains unanswered in the passage.
+        </p>
+
+        <div class="space-y-5">
+          <div>
+            <label for="exit-hypothesis" class="block font-semibold text-forest-900 text-sm mb-1.5">
+              1. One sentence explaining the light-screen hypothesis:
+            </label>
+            <textarea id="exit-hypothesis" rows="2" placeholder="e.g., The light-screen hypothesis suggests that red pigments protect vulnerable autumn leaves from excess sunlight while trees absorb remaining nutrients." class="w-full rounded-xl border border-stone-300 p-3.5 text-sm focus:ring-2 focus:ring-forest-600 outline-none bg-cream/50"></textarea>
+          </div>
+
+          <div>
+            <label for="exit-question" class="block font-semibold text-forest-900 text-sm mb-1.5">
+              2. One question about autumn leaves that the passage does not yet answer:
+            </label>
+            <textarea id="exit-question" rows="2" placeholder="e.g., Why do some tree species produce red anthocyanin pigments in autumn while other neighbouring species only turn yellow?" class="w-full rounded-xl border border-stone-300 p-3.5 text-sm focus:ring-2 focus:ring-forest-600 outline-none bg-cream/50"></textarea>
+          </div>
+
+          <div class="pt-2">
+            <button onclick="generateSummaryCard()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-maple-500 hover:bg-maple-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <span>🍁 Submit &amp; Generate Summary Card</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Generated Printable / Copyable Summary Card -->
+      <div id="print-area" class="hidden bg-white rounded-2xl p-6 sm:p-8 shadow-md border-2 border-forest-700">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-stone-200">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-maple-600">Completed Lesson Summary</span>
+            <h3 class="font-serif text-2xl font-bold text-forest-900">Lesson 2 — Autumn Leaves</h3>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="copySummaryText()" class="px-3.5 py-2 rounded-lg bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 text-xs font-semibold transition">
+              📋 Copy to Clipboard
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold transition">
+              🖨️ Print Card
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-5 text-sm">
+          <div class="p-4 rounded-xl bg-cream border border-stone-200">
+            <h4 class="font-bold text-forest-900 text-xs uppercase tracking-wider mb-1.5">Part A &amp; B • Vocabulary &amp; Gist</h4>
+            <p class="text-slate-700 mb-2"><strong>Word Bank Match Score:</strong> <span id="sum-match-score">0 / 6</span></p>
+            <p class="text-slate-700"><strong>Gist Summary Reason:</strong> <span id="sum-gist-reason" class="italic text-slate-600">Not entered</span></p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-cream border border-stone-200">
+            <h4 class="font-bold text-forest-900 text-xs uppercase tracking-wider mb-1.5">Part G • Speaking Bridge Notes</h4>
+            <p id="sum-speaking-notes" class="text-slate-700 text-xs leading-relaxed">No speaking frame notes entered.</p>
+          </div>
+
+          <div class="md:col-span-2 p-4 rounded-xl bg-forest-50 border border-forest-200 space-y-3">
+            <div>
+              <h4 class="font-bold text-forest-900 text-xs uppercase tracking-wider">Exit Ticket — Hypothesis Explanation:</h4>
+              <p id="sum-exit-hyp" class="text-slate-900 font-medium mt-1"></p>
+            </div>
+            <div class="pt-2 border-t border-forest-200/70">
+              <h4 class="font-bold text-maple-700 text-xs uppercase tracking-wider">Exit Ticket — Unanswered Question:</h4>
+              <p id="sum-exit-q" class="text-slate-900 font-medium mt-1"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-start no-print">
+        <button onclick="switchTab('sec-g')" class="px-5 py-2.5 rounded-xl bg-white border border-stone-300 hover:bg-stone-50 text-slate-700 font-semibold text-sm transition">
+          ← Back to Part G
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-stone-200 py-4 px-4 text-center text-xs text-slate-500 no-print">
+    Lesson 2 — Autumn Leaves • Interactive Reading &amp; Speaking Companion
+  </footer>
+
+  <!-- Interactive Application Logic -->
+  <script>
+    // ==================== DATA ====================
+    const wordBank = [
+      {
+        id: 'chlorophyll',
+        word: 'chlorophyll',
+        meaning: 'the green substance that absorbs light in leaves',
+        inRedExplanation: true
+      },
+      {
+        id: 'pigment',
+        word: 'pigment',
+        meaning: 'a substance that gives something its colour',
+        inRedExplanation: true
+      },
+      {
+        id: 'deplete',
+        word: 'deplete',
+        meaning: 'to use up or reduce the amount of something',
+        inRedExplanation: true
+      },
+      {
+        id: 'hypothesis',
+        word: 'hypothesis',
+        meaning: 'an explanation that can be tested',
+        inRedExplanation: true
+      },
+      {
+        id: 'vulnerable',
+        word: 'vulnerable',
+        meaning: 'easily harmed or affected',
+        inRedExplanation: true
+      },
+      {
+        id: 'overexposure',
+        word: 'overexposure',
+        meaning: 'receiving too much of something, such as light',
+        inRedExplanation: true
+      }
+    ];
+
+    const ieltsQuestions = [
+      {
+        q: 'Why do scientists use evidence to test explanations?',
+        support: 'Evidence matters because… / One example in the text is…'
+      },
+      {
+        q: 'Can colour act as a signal in nature? Give an example or possibility.',
+        support: 'It may signal… / The passage presents the idea that…'
+      },
+      {
+        q: 'Why might different species respond differently to the same environment?',
+        support: 'One possible explanation is… / The text leaves open the question of…'
+      },
+      {
+        q: 'How can writers make a scientific explanation clear to non-specialists?',
+        support: 'They can define… / A useful example or comparison would be…'
+      }
+    ];
+
+    const completedSections = new Set();
+
+    // ==================== TOAST NOTIFICATION ====================
+    function showToast(msg, icon = '✓') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        box.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // ==================== NAVIGATION & PROGRESS ====================
+    function switchTab(sectionId) {
+      document.querySelectorAll('.section-panel').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(sectionId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-forest-900', 'shadow-sm');
+        btn.classList.add('text-forest-100', 'hover:bg-forest-700');
+      });
+
+      const activeBtn = document.getElementById('tab-' + sectionId);
+      activeBtn.classList.remove('text-forest-100', 'hover:bg-forest-700');
+      activeBtn.classList.add('bg-white', 'text-forest-900', 'shadow-sm');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function markSectionComplete(sectionId) {
+      completedSections.add(sectionId);
+      const checkEl = document.getElementById('check-' + sectionId);
+      if (checkEl) checkEl.classList.remove('hidden');
+
+      const count = completedSections.size;
+      const pct = Math.round((count / 5) * 100);
+      document.getElementById('progress-badge').textContent = `${count} / 5 Sections Completed`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function completeAndNext(currentId, nextId) {
+      markSectionComplete(currentId);
+      showToast('Section marked complete!');
+      switchTab(nextId);
+    }
+
+    // ==================== PART A: FLASHCARDS, MATCHING & PREDICTIONS ====================
+    let allFlipped = false;
+
+    function initFlashcards() {
+      const grid = document.getElementById('flashcards-grid');
+      grid.innerHTML = wordBank.map((item, idx) => `
+        <div onclick="toggleFlip(this)" class="flashcard cursor-pointer h-40 perspective-1000 select-none group">
+          <div class="card-inner relative w-full h-full transition-transform duration-500 transform-style-3d">
+            <!-- Front -->
+            <div class="absolute inset-0 backface-hidden rounded-xl bg-gradient-to-br from-forest-800 to-forest-900 text-white p-5 flex flex-col justify-between shadow-sm border border-forest-700 group-hover:border-amber-400 transition">
+              <div class="flex justify-between items-center text-xs text-forest-200">
+                <span>Term #${idx + 1}</span>
+                <span class="bg-forest-700/80 px-2 py-0.5 rounded text-[11px]">Click to flip ↻</span>
+              </div>
+              <div class="text-center">
+                <span class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-amber-200">${item.word}</span>
+              </div>
+              <div class="text-center text-[11px] text-forest-300">Explain in your own words first</div>
+            </div>
+            <!-- Back -->
+            <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-xl bg-amberwarm-50 text-forest-950 p-5 flex flex-col justify-between shadow-sm border-2 border-amber-300">
+              <div class="flex justify-between items-center text-xs text-amber-800 font-semibold">
+                <span>${item.word}</span>
+                <span>Definition</span>
+              </div>
+              <p class="text-sm sm:text-base font-medium text-center leading-snug text-slate-800">
+                ${item.meaning}
+              </p>
+              <div class="text-center text-[11px] text-amber-700">Click to flip back ↺</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFlip(cardEl) {
+      const inner = cardEl.querySelector('.card-inner');
+      inner.classList.toggle('rotate-y-180');
+    }
+
+    function flipAllCards() {
+      allFlipped = !allFlipped;
+      document.querySelectorAll('.card-inner').forEach(inner => {
+        if (allFlipped) inner.classList.add('rotate-y-180');
+        else inner.classList.remove('rotate-y-180');
+      });
+    }
+
+    // Matching Quiz Logic
+    let selectedWordId = null;
+    let matchedIds = new Set();
+
+    function initMatching() {
+      const wordsContainer = document.getElementById('match-words');
+      const defsContainer = document.getElementById('match-defs');
+
+      const shuffledDefs = [...wordBank].sort(() => Math.random() - 0.5);
+
+      wordsContainer.innerHTML = wordBank.map(item => `
+        <button type="button" id="mword-${item.id}" onclick="selectMatchWord('${item.id}')"
+          class="match-word-btn w-full text-left px-4 py-3 rounded-xl border-2 border-stone-200 bg-cream hover:border-forest-600 font-semibold text-sm text-forest-900 transition flex items-center justify-between">
+          <span>${item.word}</span>
+          <span class="badge text-xs"></span>
+        </button>
+      `).join('');
+
+      defsContainer.innerHTML = shuffledDefs.map(item => `
+        <button type="button" id="mdef-${item.id}" onclick="selectMatchDef('${item.id}')"
+          class="match-def-btn w-full text-left px-4 py-2.5 rounded-xl border-2 border-stone-200 bg-white hover:border-amber-500 text-xs sm:text-sm text-slate-700 transition leading-snug">
+          ${item.meaning}
+        </button>
+      `).join('');
+    }
+
+    function selectMatchWord(id) {
+      if (matchedIds.has(id)) return;
+      selectedWordId = id;
+
+      document.querySelectorAll('.match-word-btn').forEach(btn => {
+        if (!btn.disabled) {
+          btn.classList.remove('border-maple-500', 'bg-maple-50');
+          btn.classList.add('border-stone-200', 'bg-cream');
+        }
+      });
+
+      const btn = document.getElementById('mword-' + id);
+      btn.classList.remove('border-stone-200', 'bg-cream');
+      btn.classList.add('border-maple-500', 'bg-maple-50');
+    }
+
+    function selectMatchDef(defId) {
+      if (matchedIds.has(defId)) return;
+      const fb = document.getElementById('match-feedback');
+
+      if (!selectedWordId) {
+        fb.className = 'mt-4 p-3 rounded-xl text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200';
+        fb.textContent = 'Tip: Click a vocabulary word on the left first, then click its meaning!';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      if (selectedWordId === defId) {
+        matchedIds.add(defId);
+        const wBtn = document.getElementById('mword-' + defId);
+        const dBtn = document.getElementById('mdef-' + defId);
+
+        wBtn.disabled = true;
+        dBtn.disabled = true;
+        wBtn.className = 'w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-semibold text-sm text-emerald-900 flex items-center justify-between';
+        wBtn.querySelector('.badge').textContent = '✓';
+        dBtn.className = 'w-full text-left px-4 py-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-xs sm:text-sm text-emerald-900 font-medium leading-snug';
+
+        selectedWordId = null;
+
+        if (matchedIds.size === wordBank.length) {
+          fb.className = 'mt-4 p-3 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300';
+          fb.textContent = '🎉 Excellent! You matched all 6 science terms accurately.';
+          fb.classList.remove('hidden');
+        } else {
+          fb.classList.add('hidden');
+        }
+      } else {
+        fb.className = 'mt-4 p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200';
+        fb.textContent = 'Not quite! Check the definition carefully and try another pair.';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    function resetMatching() {
+      selectedWordId = null;
+      matchedIds.clear();
+      document.getElementById('match-feedback').classList.add('hidden');
+      initMatching();
+    }
+
+    // Prediction Checklist
+    function initPredictions() {
+      const list = document.getElementById('prediction-list');
+      list.innerHTML = wordBank.map(item => `
+        <label class="flex items-center gap-2.5 p-2 rounded-lg bg-white/80 hover:bg-white border border-amber-200/70 cursor-pointer text-sm">
+          <input type="checkbox" value="${item.word}" class="pred-checkbox w-4 h-4 rounded text-maple-600 focus:ring-maple-500">
+          <span class="font-medium text-slate-800">${item.word}</span>
+        </label>
+      `).join('');
+    }
+
+    function checkPredictions() {
+      const checked = Array.from(document.querySelectorAll('.pred-checkbox:checked')).map(cb => cb.value);
+      const fb = document.getElementById('prediction-feedback');
+      fb.classList.remove('hidden');
+
+      if (checked.length === 0) {
+        fb.innerHTML = 'Select at least one term above to test your prediction!';
+        return;
+      }
+      fb.innerHTML = `<strong>Great thinking!</strong> In fact, <em>all six</em> words play a key role in explaining why red <strong>pigments</strong> protect <strong>vulnerable</strong> leaves when <strong>chlorophyll</strong> is <strong>depleted</strong> and exposed to <strong>overexposure</strong> to sunlight—a testable scientific <strong>hypothesis</strong>!`;
+    }
+
+    // ==================== PART B: GIST READING ====================
+    function checkGist() {
+      const selected = document.querySelector('input[name="gist"]:checked');
+      const fb = document.getElementById('gist-feedback');
+      fb.classList.remove('hidden');
+
+      if (!selected) {
+        fb.className = 'mt-5 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm';
+        fb.textContent = 'Please select option (a), (b), or (c) first.';
+        return;
+      }
+
+      if (selected.value === 'b') {
+        fb.className = 'mt-5 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-sm leading-relaxed';
+        fb.innerHTML = '<strong>✓ Correct!</strong> Option <strong>(b)</strong> captures the full structure of the passage: it evaluates competing hypotheses for autumn colours and presents evidence supporting the light-protection ("light-screen") theory.';
+      } else if (selected.value === 'a') {
+        fb.className = 'mt-5 p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 text-sm leading-relaxed';
+        fb.innerHTML = '<strong>Not quite.</strong> Preparing for winter is only part of the background in early paragraphs. Look for the option that reflects the <em>competing theories</em> and <em>light-protection evidence</em> across paragraphs A–I.';
+      } else {
+        fb.className = 'mt-5 p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 text-sm leading-relaxed';
+        fb.innerHTML = '<strong>Not quite.</strong> How insects react to tree colours is just one competing theory examined and questioned in the text, not the summary of the entire passage.';
+      }
+    }
+
+    function toggleModelReason() {
+      document.getElementById('model-reason-box').classList.toggle('hidden');
+    }
+
+    function saveGistReason() {
+      const val = document.getElementById('gist-reason').value.trim();
+      if (!val) {
+        showToast('Please write a short reason first.', '!');
+        return;
+      }
+      showToast('Your reason has been saved for your summary card!');
+    }
+
+    // ==================== PART F: VOCABULARY & WORD FAMILIES ====================
+    function toggleCtxAnswer(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function checkParaD(choice) {
+      const costBtn = document.getElementById('btn-parad-cost');
+      const benefitBtn = document.getElementById('btn-parad-benefit');
+      const ansBox = document.getElementById('ans-d');
+
+      [costBtn, benefitBtn].forEach(b => {
+        b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        b.querySelector('.status-icon').textContent = '';
+      });
+
+      ansBox.classList.remove('hidden');
+
+      if (choice === 'cost') {
+        costBtn.classList.add('border-emerald-500', 'bg-emerald-50');
+        costBtn.querySelector('.status-icon').textContent = '✓ Correct';
+        ansBox.className = 'mt-3 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm';
+        ansBox.innerHTML = '<strong>✓ Spot on!</strong> To <em>outweigh</em> means to be heavier or greater than something else. Here, the <strong>energy cost</strong> of producing red pigment is greater than any anti-fungal benefit.';
+      } else {
+        benefitBtn.classList.add('border-rose-500', 'bg-rose-50');
+        benefitBtn.querySelector('.status-icon').textContent = '✗ Try again';
+        ansBox.className = 'mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-950 text-xs sm:text-sm';
+        ansBox.innerHTML = '<strong>Look closer:</strong> If X <em>outweighs</em> Y, then X is greater. In Paragraph D, the energy cost outweighs the anti-fungal activity.';
+      }
+    }
+
+    function checkWordFamilies() {
+      const answers = {
+        'wf-1': 'protection',
+        'wf-2': 'absorbs',
+        'wf-3': 'intensity'
+      };
+      let score = 0;
+
+      Object.entries(answers).forEach(([id, correct]) => {
+        const sel = document.getElementById(id);
+        const badge = document.getElementById(id + '-badge');
+
+        if (sel.value === correct) {
+          score++;
+          sel.className = 'mx-1 px-3 py-1.5 rounded-lg border-2 border-emerald-500 bg-emerald-50 font-semibold text-emerald-900';
+          badge.className = 'text-xs font-bold text-emerald-700';
+          badge.textContent = '✓ Correct (noun/verb form fits grammar)';
+        } else {
+          sel.className = 'mx-1 px-3 py-1.5 rounded-lg border-2 border-rose-400 bg-rose-50 font-semibold text-rose-900';
+          badge.className = 'text-xs font-bold text-rose-700';
+          badge.textContent = '✗ Check part of speech';
+        }
+      });
+
+      const summary = document.getElementById('wf-summary');
+      summary.textContent = score === 3
+        ? '🎉 3 / 3! Read all three completed sentences aloud with your partner.'
+        : `${score} / 3 correct — check whether each blank needs a noun or a verb.`;
+    }
+
+    // ==================== PART G: SPEAKING TIMER & IELTS CARDS ====================
+    function initIeltsCards() {
+      const container = document.getElementById('ielts-cards');
+      container.innerHTML = ieltsQuestions.map((item, idx) => `
+        <div class="p-5 rounded-xl bg-cream border border-stone-200 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-maple-600 uppercase">Question ${idx + 1}</span>
+            <p class="font-serif font-bold text-base text-forest-900 mt-1 leading-snug">${item.q}</p>
+          </div>
+          <div class="mt-4">
+            <button type="button" onclick="toggleSupport(${idx})" class="text-xs font-semibold text-forest-700 hover:text-forest-950 bg-white px-3 py-1.5 rounded-lg border border-stone-300 shadow-2xs transition">
+              💬 Show / Hide Sentence Support
+            </button>
+            <div id="support-${idx}" class="hidden mt-2.5 p-3 rounded-lg bg-forest-50 border border-forest-200 text-xs text-forest-900 font-medium">
+              <span class="block text-[10px] uppercase tracking-wider text-forest-600 mb-0.5">Sentence Starters:</span>
+              “${item.support}”
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleSupport(idx) {
+      document.getElementById('support-' + idx).classList.toggle('hidden');
+    }
+
+    function fillSampleFrame() {
+      document.getElementById('frame-1').value = 'red pigments act as a protective light-screen for autumn leaves.';
+      document.getElementById('frame-2').value = 'intense sunlight can overwhelm chlorophyll while the tree is recovering nutrients.';
+      document.getElementById('frame-3').value = 'red colour developing mostly on the sun-exposed upper surfaces of leaves.';
+      document.getElementById('frame-4').value = 'why some species turn bright red while others turn yellow without this protection.';
+      showToast('Example speaking notes filled in!');
+    }
+
+    // 45-Second Countdown Timer
+    let timerSeconds = 45;
+    let timerInterval = null;
+    const totalSeconds = 45;
+    const circumference = 2 * Math.PI * 44; // 276.46
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+
+      const offset = circumference - (timerSeconds / totalSeconds) * circumference;
+      const ring = document.getElementById('timer-ring');
+      ring.style.strokeDashoffset = offset;
+
+      if (timerSeconds <= 10 && timerSeconds > 0) {
+        ring.classList.remove('text-amber-400');
+        ring.classList.add('text-maple-500');
+      } else {
+        ring.classList.remove('text-maple-500');
+        ring.classList.add('text-amber-400');
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      if (timerSeconds === 0) timerSeconds = 45;
+
+      document.getElementById('timer-status').textContent = 'Speaking...';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById('timer-status').textContent = 'Time Up!';
+          showToast('45 seconds complete! Listener: ask a follow-up question.', '⏱️');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timer-status').textContent = 'Paused';
+      }
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = 45;
+      document.getElementById('timer-status').textContent = 'Ready';
+      updateTimerUI();
+    }
+
+    const followUps = [
+      '“What evidence supports that?”',
+      '“What is still unknown?”'
+    ];
+    let followUpIdx = 0;
+
+    function generateFollowUp() {
+      followUpIdx = (followUpIdx + 1) % followUps.length;
+      const el = document.getElementById('followup-question');
+      el.textContent = followUps[followUpIdx];
+    }
+
+    // ==================== PART H: EXIT TICKET & SUMMARY CARD ====================
+    function generateSummaryCard() {
+      const hyp = document.getElementById('exit-hypothesis').value.trim();
+      const q = document.getElementById('exit-question').value.trim();
+
+      if (!hyp || !q) {
+        showToast('Please complete both Exit Ticket fields before generating your card.', '!');
+        return;
+      }
+
+      markSectionComplete('sec-h');
+
+      // Populate Summary Card
+      document.getElementById('sum-match-score').textContent = `${matchedIds.size} / ${wordBank.length} matched`;
+
+      const gistReason = document.getElementById('gist-reason').value.trim();
+      document.getElementById('sum-gist-reason').textContent = gistReason || 'Selected summary (b) — Competing explanations with evidence for light-protection.';
+
+      const f1 = document.getElementById('frame-1').value.trim();
+      const f2 = document.getElementById('frame-2').value.trim();
+      const f3 = document.getElementById('frame-3').value.trim();
+      const f4 = document.getElementById('frame-4').value.trim();
+
+      if (f1 || f2 || f3 || f4) {
+        document.getElementById('sum-speaking-notes').innerHTML = `
+          <strong>Proposes:</strong> ${f1 || '—'}<br>
+          <strong>Necessary because:</strong> ${f2 || '—'}<br>
+          <strong>Evidence:</strong> ${f3 || '—'}<br>
+          <strong>Still unknown:</strong> ${f4 || '—'}
+        `;
+      }
+
+      document.getElementById('sum-exit-hyp').textContent = hyp;
+      document.getElementById('sum-exit-q').textContent = q;
+
+      const printArea = document.getElementById('print-area');
+      printArea.classList.remove('hidden');
+      printArea.scrollIntoView({ behavior: 'smooth' });
+      showToast('Lesson Summary Card generated!', '🍁');
+    }
+
+    function copySummaryText() {
+      const hyp = document.getElementById('sum-exit-hyp').textContent;
+      const q = document.getElementById('sum-exit-q').textContent;
+      const gist = document.getElementById('sum-gist-reason').textContent;
+
+      const textToCopy = `LESSON 2 — AUTUMN LEAVES (SUMMARY)\n\n• Gist Reading Reason: ${gist}\n• Light-Screen Hypothesis: ${hyp}\n• Unanswered Question: ${q}`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = textToCopy;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      showToast('Summary copied to clipboard!', '📋');
+    }
+
+    // ==================== INITIALIZE ON LOAD ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initFlashcards();
+      initMatching();
+      initPredictions();
+      initIeltsCards();
+      updateTimerUI();
+    });
+  </script>
+</body>
+</html>
